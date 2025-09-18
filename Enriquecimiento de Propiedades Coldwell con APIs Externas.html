@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" style=""><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Coldwell Banker - Simulación IA de Amenidades</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', Arial, sans-serif;
+        background: #f8f9fa;
+        margin: 0;
+        padding: 0;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #2980b9, #3498db);
+        color: white;
+        padding: 30px 20px;
+        text-align: center;
+        margin-bottom: 30px;
+        border-radius: 8px;
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+      }
+
+      .tabs {
+        display: flex;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        overflow: hidden;
+      }
+
+      .tab {
+        flex: 1;
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+        color: #666;
+        transition: all 0.3s ease;
+      }
+
+      .tab.active {
+        background: #2980b9;
+        color: white;
+      }
+
+      .tab-content {
+        display: none;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .table-container {
+        overflow-x: auto;
+        margin-top: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+
+      .properties-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+      }
+
+      .properties-table th {
+        background: #2980b9;
+        color: white;
+        padding: 10px 8px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .properties-table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #eee;
+        font-size: 13px;
+      }
+
+      .properties-table tr:hover {
+        background: #f8f9fa;
+      }
+
+      .direccion-col {
+        max-width: 150px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .precio-col {
+        font-weight: 600;
+        color: #27ae60;
+      }
+
+      .btn-analyze {
+        background: #27ae60;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .btn-analyze:hover {
+        background: #219a52;
+      }
+
+      .property-detail {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .btn-generate {
+        background: #2980b9;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        margin: 20px 0;
+      }
+
+      .btn-generate:hover {
+        background: #21618c;
+      }
+
+      .btn-generate:disabled {
+        background: #bdc3c7;
+        cursor: not-allowed;
+      }
+
+      .ai-process {
+        background: #f8f9fa;
+        border: 2px dashed #2980b9;
+        padding: 30px;
+        border-radius: 8px;
+        margin: 20px 0;
+        display: none;
+        text-align: center;
+      }
+
+      .ai-process.active {
+        display: block;
+      }
+
+      .ai-step {
+        margin: 15px 0;
+        padding: 10px;
+        background: white;
+        border-radius: 5px;
+        opacity: 0.3;
+        transition: opacity 0.5s ease;
+      }
+
+      .ai-step.active {
+        opacity: 1;
+        background: #e8f6fd;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #2980b9;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .result-area {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .result-area.show {
+        display: block;
+        border-left: 4px solid #27ae60;
+      }
+
+      .result-content {
+        line-height: 1.6;
+        color: #2c3e50;
+      }
+
+      .property-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .info-value {
+        color: #7f8c8d;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 10px;
+        }
+
+        .property-info {
+          grid-template-columns: 1fr;
+        }
+
+        .properties-table {
+          font-size: 14px;
+        }
+
+        .properties-table th,
+        .properties-table td {
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+
+  <body style="">
+    <div class="container">
+      <div class="header">
+        <div class="logo">🏠 Coldwell Banker México</div>
+        <div class="subtitle">Portal Inmobiliario con Análisis Inteligente de Amenidades</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('catalog')">📋 Catálogo de Propiedades</button>
+        <button class="tab" onclick="switchTab('analysis')">🤖 Análisis de Propiedad</button>
+      </div>
+
+      <div id="catalog" class="tab-content active">
+        <h2>Catálogo de Propiedades Premium</h2>
+        <p>Seleccione una propiedad para ver el análisis inteligente de amenidades generado por IA</p>
+
+        <div class="table-container">
+          <table class="properties-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Dirección</th>
+                <th>Colonia</th>
+                <th>Ciudad</th>
+                <th>Tipo</th>
+                <th>Precio</th>
+                <th>m²</th>
+                <th>Hab.</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+          <tbody>
+            <tr>
+              <td>CB001</td>
+              <td class="direccion-col" title="Av. Presidente Masaryk 111">Av. Pte. Masaryk 111</td>
+              <td>Polanco V</td>
+              <td>CDMX</td>
+              <td>Depto</td>
+              <td class="precio-col">$12.5M</td>
+              <td>180</td>
+              <td>3</td>
+              <td><button class="btn-analyze" onclick="selectProperty(1)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB002</td>
+              <td class="direccion-col" title="Colima 150">Colima 150</td>
+              <td>Roma Norte</td>
+              <td>CDMX</td>
+              <td>Depto</td>
+              <td class="precio-col">$8.9M</td>
+              <td>120</td>
+              <td>2</td>
+              <td><button class="btn-analyze" onclick="selectProperty(2)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB003</td>
+              <td class="direccion-col" title="Av. Santa Fe 94">Av. Santa Fe 94</td>
+              <td>Santa Fe</td>
+              <td>CDMX</td>
+              <td>Depto</td>
+              <td class="precio-col">$15.2M</td>
+              <td>220</td>
+              <td>4</td>
+              <td><button class="btn-analyze" onclick="selectProperty(3)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB004</td>
+              <td class="direccion-col" title="Circuito Médicos 8">Circuito Médicos 8</td>
+              <td>C. Satélite</td>
+              <td>Naucalpan</td>
+              <td>Casa</td>
+              <td class="precio-col">$6.8M</td>
+              <td>240</td>
+              <td>4</td>
+              <td><button class="btn-analyze" onclick="selectProperty(4)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB005</td>
+              <td class="direccion-col" title="Av. Providencia 1218">Av. Providencia 1218</td>
+              <td>Del Valle</td>
+              <td>Guadalajara</td>
+              <td>Casa</td>
+              <td class="precio-col">$9.5M</td>
+              <td>320</td>
+              <td>5</td>
+              <td><button class="btn-analyze" onclick="selectProperty(5)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB006</td>
+              <td class="direccion-col" title="Campos Elíseos 218">Campos Elíseos 218</td>
+              <td>Polanco</td>
+              <td>CDMX</td>
+              <td>Penthouse</td>
+              <td class="precio-col">$25M</td>
+              <td>350</td>
+              <td>4</td>
+              <td><button class="btn-analyze" onclick="selectProperty(6)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB007</td>
+              <td class="direccion-col" title="Insurgentes Sur 1898">Insurgentes Sur 1898</td>
+              <td>Guadalupe Inn</td>
+              <td>CDMX</td>
+              <td>Depto</td>
+              <td class="precio-col">$4.2M</td>
+              <td>95</td>
+              <td>2</td>
+              <td><button class="btn-analyze" onclick="selectProperty(7)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB008</td>
+              <td class="direccion-col" title="Av. Lomas Verdes 1334">Av. Lomas Verdes 1334</td>
+              <td>Lomas Verdes</td>
+              <td>Naucalpan</td>
+              <td>Casa</td>
+              <td class="precio-col">$5.6M</td>
+              <td>180</td>
+              <td>3</td>
+              <td><button class="btn-analyze" onclick="selectProperty(8)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB009</td>
+              <td class="direccion-col" title="Av. Chapultepec Norte 134">Av. Chapultepec Norte 134</td>
+              <td>Americana</td>
+              <td>Guadalajara</td>
+              <td>Depto</td>
+              <td class="precio-col">$3.8M</td>
+              <td>110</td>
+              <td>2</td>
+              <td><button class="btn-analyze" onclick="selectProperty(9)">Ver Análisis IA</button></td>
+            </tr>
+            <tr>
+              <td>CB010</td>
+              <td class="direccion-col" title="Paseo de las Palmas 555">Paseo de las Palmas 555</td>
+              <td>Lomas Chapultepec</td>
+              <td>CDMX</td>
+              <td>Casa</td>
+              <td class="precio-col">$18.5M</td>
+              <td>450</td>
+              <td>6</td>
+              <td><button class="btn-analyze" onclick="selectProperty(10)">Ver Análisis IA</button></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <div id="analysis" class="tab-content">
+        <h2>Análisis Inteligente de Amenidades</h2>
+
+        <div id="no-property" style="text-align: center; padding: 40px">
+          <h3>🏠 Seleccione una Propiedad</h3>
+          <p>
+            Para comenzar, vaya al <strong>Catálogo de Propiedades</strong> y haga clic en "Ver Análisis IA" de
+            cualquier propiedad.
+          </p>
+        </div>
+
+        <div id="property-analysis" style="display: none">
+          <div class="property-detail">
+            <h3 id="property-title">Información de la Propiedad</h3>
+            <div class="property-info" id="property-info">
+              <!-- Información de la propiedad se carga aquí -->
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center; margin: 20px 0;">
+            <button id="generateBtn" class="btn-generate" onclick="generateAnalysis()">
+              🤖 Generar Análisis de Amenidades con IA
+            </button>
+            
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <label style="font-size: 14px; color: #666;">Modo:</label>
+              <select id="modeSelect" onchange="toggleMode()" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+                <option value="simulation">🎭 Simulación (Demo)</option>
+                <option value="real-api">🚀 API Real (Requiere claves)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ai-process" class="ai-process">
+            <h4>🔬 Analizando la Propiedad con Inteligencia Artificial</h4>
+            <div class="ai-step" id="step1">
+              <div class="spinner"></div>
+              <strong>Paso 1:</strong> Analizando ubicación geográfica y contexto urbano...
+            </div>
+            <div class="ai-step" id="step2">
+              <div class="spinner"></div>
+              <strong>Paso 2:</strong> Buscando restaurantes y cafeterías cercanas...
+            </div>
+            <div class="ai-step" id="step3">
+              <div class="spinner"></div>
+              <strong>Paso 3:</strong> Evaluando centros educativos y servicios médicos...
+            </div>
+            <div class="ai-step" id="step4">
+              <div class="spinner"></div>
+              <strong>Paso 4:</strong> Investigando centros comerciales y entretenimiento...
+            </div>
+            <div class="ai-step" id="step5">
+              <div class="spinner"></div>
+              <strong>Paso 5:</strong> Analizando conectividad y transporte público...
+            </div>
+            <div class="ai-step" id="step6">
+              <div class="spinner"></div>
+              <strong>Paso 6:</strong> Generando resumen personalizado y recomendaciones...
+            </div>
+          </div>
+
+          <div id="result-area" class="result-area">
+            <h4>📋 Análisis Completo de Amenidades</h4>
+            <div id="result-content" class="result-content">
+              <!-- El resultado del análisis se muestra aquí -->
+            </div>
+            <hr>
+            <p>
+              <small><em>✨ Análisis generado por IA • Tiempo de procesamiento: <span id="processing-time"></span>ms •
+                  Proveedor: ChatGPT-4o</em></small>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const properties = [
+        null, // índice 0 vacío para coincidir con IDs
+        {
+          id: 'CB001',
+          direccion: 'Av. Presidente Masaryk 111',
+          colonia: 'Polanco V Sección',
+          ciudad: 'Ciudad de México',
+          tipo: 'Departamento',
+          precio: '$12,500,000',
+          m2: '180',
+          habitaciones: '3',
+          amenidades:
+            'Ubicación privilegiada en el corazón gastronómico de Polanco con acceso a restaurantes de clase mundial como Pujol (5 min), Sud 777 (8 min) y Quintonil (12 min). Antara Fashion Hall y Palacio de Hierro Polanco ofrecen shopping de lujo a distancia caminable.\n\nServicios premium incluyen Hospital ABC Observatorio (6 min), colegios bilingües como Peterson e Instituto Anglo Moderno. Metro Polanco (7 min) y múltiples rutas de metrobús garantizan conectividad excepcional con toda la ciudad.',
+        },
+        {
+          id: 'CB002',
+          direccion: 'Colima 150',
+          colonia: 'Roma Norte',
+          ciudad: 'Ciudad de México',
+          tipo: 'Departamento',
+          precio: '$8,900,000',
+          m2: '120',
+          habitaciones: '2',
+          amenidades:
+            'Corazón bohemio y cultural de la CDMX con Mercado Medellín (3 cuadras), restaurantes como Rosetta (5 min), Contramar (7 min) y múltiples cafeterías especializadas. Zona rica en galerías de arte, Cine Tonalá y espacios culturales.\n\nServicios incluyen Hospital Gea González (12 min), Colegio Madrid y cercanía a Ciudad Universitaria. Excelente conectividad con metrobús Álvaro Obregón y Metro Insurgentes (8 min) sobre la avenida más importante de la ciudad.',
+        },
+        {
+          id: 'CB003',
+          direccion: 'Av. Santa Fe 94',
+          colonia: 'Santa Fe',
+          ciudad: 'Ciudad de México',
+          tipo: 'Departamento',
+          precio: '$15,200,000',
+          m2: '220',
+          habitaciones: '4',
+          amenidades:
+            'Distrito corporativo más moderno de Latinoamérica con oficinas de American Express, HP, Microsoft (10 min). Gastronomía premium en Centro Santa Fe y Samara Shops con restaurantes como Entremar y Sonora Grill Prime.\n\nCentro Médico ABC Santa Fe (3 min) de clase mundial, Tec de Monterrey Campus Santa Fe (8 min) y Eton School. Centro Santa Fe (5 min) ofrece shopping y entretenimiento. Tren Ligero y transporte corporativo garantizan conectividad premium.',
+        },
+        {
+          id: 'CB004',
+          direccion: 'Circuito Médicos 8',
+          colonia: 'Ciudad Satélite',
+          ciudad: 'Naucalpan, Estado de México',
+          tipo: 'Casa',
+          precio: '$6,800,000',
+          m2: '240',
+          habitaciones: '4',
+          amenidades:
+            'Zona residencial consolidada ideal para familias con Plaza Satélite y Mundo E (5 min) ofreciendo restaurantes, cines y servicios. Opciones gastronómicas incluyen VIPs, Sanborns y múltiples cafeterías para trabajo remoto.\n\nEducación de primer nivel con Tec de Monterrey Campus Estado de México (8 min), Colegio Madrid y Universidad Anáhuac Norte. Hospital Satélite (5 min) y especialistas médicos. Mexibús conecta con Metro Rosario (25 min) y acceso rápido a Polanco vía Periférico Norte.',
+        },
+        {
+          id: 'CB005',
+          direccion: 'Av. Providencia 1218',
+          colonia: 'Del Valle',
+          ciudad: 'Guadalajara, Jalisco',
+          tipo: 'Casa',
+          precio: '$9,500,000',
+          m2: '320',
+          habitaciones: '5',
+          amenidades:
+            'Corazón financiero de Guadalajara con restaurantes de clase mundial como Alcalde (estrella Michelin), Hueso y Lula Bistro. Avenida Providencia ofrece cafeterías gourmet y opciones gastronómicas premium.\n\nHospital Country 2000 (5 min) y San Javier (8 min), ITESO (12 min) y Tec de Monterrey Guadalajara (15 min). Centros comerciales Andares y Galerías. Tren Ligero (7 min) conecta toda la zona metropolitana, aeropuerto a 20 minutos.',
+        },
+        {
+          id: 'CB006',
+          direccion: 'Campos Elíseos 218',
+          colonia: 'Polanco',
+          ciudad: 'Ciudad de México',
+          tipo: 'Penthouse',
+          precio: '$25,000,000',
+          m2: '350',
+          habitaciones: '4',
+          amenidades:
+            'Cumbre del lujo residencial con acceso inmediato a los mejores restaurantes del país: Pujol, Quintonil, Sud 777 y Biko. Hoteles premium Ritz-Carlton, St. Regis y JW Marriott a 5 cuadras. Shopping de lujo en Antara y Palacio de Hierro.\n\nHospital ABC Observatorio (el mejor de México) a 5 min, colegios Peterson, Eton y Cambridge. Conectividad premium con helipuerto (8 min), Metro Polanco (5 min) y acceso directo a Paseo de la Reforma. Servicios de concierge y valet parking.',
+        },
+        {
+          id: 'CB007',
+          direccion: 'Insurgentes Sur 1898',
+          colonia: 'Guadalupe Inn',
+          ciudad: 'Ciudad de México',
+          tipo: 'Departamento',
+          precio: '$4,200,000',
+          m2: '95',
+          habitaciones: '2',
+          amenidades:
+            'Ubicación estratégica ideal para jóvenes profesionales con mercado local, restaurante El Bajío y cafeterías en San Ángel Inn (10 min). Centro comercial Perisur (8 min) ofrece todas las amenidades necesarias.\n\nUniversidad Iberoamericana (12 min) y Tec de Monterrey CDMX (20 min). Hospital ABC Observatorio (15 min). Excelente conectividad sobre Insurgentes Sur con Metrobús Línea 1 y Metro San Antonio (12 min). Cerca de Ciudad Universitaria (15 min).',
+        },
+        {
+          id: 'CB008',
+          direccion: 'Av. Lomas Verdes 1334',
+          colonia: 'Lomas Verdes',
+          ciudad: 'Naucalpan, Estado de México',
+          tipo: 'Casa',
+          precio: '$5,600,000',
+          m2: '180',
+          habitaciones: '3',
+          amenidades:
+            'Equilibrio perfecto entre tranquilidad y conectividad para familias. Plaza Lomas Verdes con Sanborns, VIPs y Starbucks para trabajo remoto. Multiplaza Lomas Verdes ofrece servicios y entretenimiento familiar.\n\nHospital Ángeles Lomas (10 min) con tecnología avanzada, Colegio Lomas Verdes y acceso al Tec de Monterrey (15 min). Conectividad via Periférico Norte (8 min) a Santa Fe y Polanco, Mexibús al Metro Rosario (20 min). Autopista México-Querétaro (12 min).',
+        },
+        {
+          id: 'CB009',
+          direccion: 'Av. Chapultepec Norte 134',
+          colonia: 'Americana',
+          ciudad: 'Guadalajara, Jalisco',
+          tipo: 'Departamento',
+          precio: '$3,800,000',
+          m2: '110',
+          habitaciones: '2',
+          amenidades:
+            'Corazón bohemio de Guadalajara con Avenida Chapultepec como corredor gastronómico: Café Benito, Lula Bistro y cafeterías especializadas. Mercado Alcalde ofrece productos frescos y comida tradicional tapatía.\n\nHospital Civil Fray Antonio Alcalde (8 min), Universidad de Guadalajara Centro (10 min), acceso al ITESO y Tec de Monterrey. Rica vida cultural con teatros y galerías. Tren Ligero Estación Juárez (5 min) conecta toda la zona metropolitana. Centro histórico (10 min) y Providencia (15 min).',
+        },
+        {
+          id: 'CB010',
+          direccion: 'Paseo de las Palmas 555',
+          colonia: 'Lomas de Chapultepec',
+          ciudad: 'Ciudad de México',
+          tipo: 'Casa',
+          precio: '$18,500,000',
+          m2: '450',
+          habitaciones: '6',
+          amenidades:
+            'Cúspide del lujo residencial mexicano, hogar de embajadas y familias prominentes. Restaurantes exclusivos como Pujol (15 min), clubes privados Golf Chapultepec y Club de Industriales. Boutiques de diseñadores en Polanco (10 min).\n\nHospitales ABC Santa Fe y Observatorio (los mejores de México), colegios Peterson, Eton y Cambridge (15 min). Bosque de Chapultepec (5 min) ofrece recreación. Acceso controlado 24h, cercanía a Paseo de la Reforma y conectividad premium con toda la ciudad.',
+        },
+      ];
+
+      let currentProperty = null;
+      let analysisInProgress = false;
+      let useRealAPI = false; // Control para alternar entre simulación y API real
+
+      function switchTab(tabName) {
+        // Cambiar pestañas
+        document.querySelectorAll('.tab').forEach((tab) => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach((content) => content.classList.remove('active'));
+
+        if (tabName === 'catalog') {
+          document.querySelector('.tab').classList.add('active');
+          document.getElementById('catalog').classList.add('active');
+        } else {
+          document.querySelectorAll('.tab')[1].classList.add('active');
+          document.getElementById('analysis').classList.add('active');
+        }
+      }
+
+      function selectProperty(id) {
+        currentProperty = properties[id];
+        switchTab('analysis');
+        showPropertyAnalysis();
+      }
+
+      function showPropertyAnalysis() {
+        if (!currentProperty) return;
+
+        document.getElementById('no-property').style.display = 'none';
+        document.getElementById('property-analysis').style.display = 'block';
+
+        // Mostrar información de la propiedad
+        document.getElementById('property-title').innerHTML =
+          `🏠 ${currentProperty.tipo} en ${currentProperty.colonia}`;
+
+        const propertyInfo = document.getElementById('property-info');
+        propertyInfo.innerHTML = `
+          <div class="info-item">
+            <span class="info-label">📍 Dirección:</span>
+            <span class="info-value">${currentProperty.direccion}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">🏘️ Colonia:</span>
+            <span class="info-value">${currentProperty.colonia}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">🌆 Ciudad:</span>
+            <span class="info-value">${currentProperty.ciudad}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">🏢 Tipo:</span>
+            <span class="info-value">${currentProperty.tipo}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">💰 Precio:</span>
+            <span class="info-value">${currentProperty.precio} MXN</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">📐 Superficie:</span>
+            <span class="info-value">${currentProperty.m2} m²</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">🛏️ Habitaciones:</span>
+            <span class="info-value">${currentProperty.habitaciones}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">🆔 ID Propiedad:</span>
+            <span class="info-value">${currentProperty.id}</span>
+          </div>
+        `;
+
+        // Reset del análisis
+        document.getElementById('ai-process').classList.remove('active');
+        document.getElementById('result-area').classList.remove('show');
+        document.getElementById('generateBtn').disabled = false;
+        document.getElementById('generateBtn').innerHTML = '🤖 Generar Análisis de Amenidades con IA';
+      }
+
+      // 🔑 CONFIGURACIÓN DE APIs - AQUÍ VAN SUS CLAVES
+      const API_CONFIG = {
+        // ⚠️ IMPORTANTE: En producción, estas claves deben estar en el servidor backend
+        // NUNCA pongan las claves reales en el frontend por seguridad
+        OPENAI_API_KEY: 'sk-proj-AQUI_VA_SU_CLAVE_OPENAI', // Reemplazar con su clave real
+        PERPLEXITY_API_KEY: 'pplx-AQUI_VA_SU_CLAVE_PERPLEXITY', // Reemplazar con su clave real
+        
+        // URLs de las APIs
+        OPENAI_URL: 'https://api.openai.com/v1/chat/completions',
+        PERPLEXITY_URL: 'https://api.perplexity.ai/chat/completions'
+      };
+
+      // 🤖 FUNCIÓN PARA LLAMAR A CHATGPT
+      async function callChatGPT(prompt) {
+        try {
+          const response = await fetch(API_CONFIG.OPENAI_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${API_CONFIG.OPENAI_API_KEY}`// 🔑 AQUÍ SE USA LA CLAVE
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'Eres un experto consultor inmobiliario mexicano con amplio conocimiento de ubicaciones urbanas.'
+                },
+                {
+                  role: 'user',
+                  content: prompt
+                }
+              ],
+              max_tokens: 400,
+              temperature: 0.7
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`ChatGPT API Error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          return data.choices[0].message.content.trim();
+        } catch (error) {
+          console.error('Error llamando ChatGPT:', error);
+          throw error;
+        }
+      }
+
+      // 🔍 FUNCIÓN PARA LLAMAR A PERPLEXITY
+      async function callPerplexity(prompt) {
+        try {
+          const response = await fetch(API_CONFIG.PERPLEXITY_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${API_CONFIG.PERPLEXITY_API_KEY}` // 🔑 AQUÍ SE USA LA CLAVE
+            },
+            body: JSON.stringify({
+              model: 'llama-3.1-sonar-large-128k-online',
+              messages: [
+                {
+                  role: 'user',
+                  content: prompt
+                }
+              ],
+              max_tokens: 400,
+              temperature: 0.3
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`Perplexity API Error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          return data.choices[0].message.content.trim();
+        } catch (error) {
+          console.error('Error llamando Perplexity:', error);
+          throw error;
+        }
+      }
+
+      // 📝 GENERAR PROMPT OPTIMIZADO
+      function generatePrompt(property) {
+        return `
+Eres un experto consultor inmobiliario mexicano. Analiza la ubicación: ${property.direccion}, ${property.colonia}, ${property.ciudad}
+
+Genera un análisis profesional de amenidades en exactamente 2 párrafos cortos:
+
+PÁRRAFO 1: Restaurantes, cafeterías y gastronomía destacada (nombres específicos, distancias)
+PÁRRAFO 2: Servicios esenciales (hospitales, escuelas, centros comerciales, transporte)
+
+REQUISITOS:
+- Incluye nombres REALES de establecimientos
+- Menciona distancias aproximadas (5-15 minutos)  
+- Tono profesional pero atractivo para compradores
+- Máximo 150 palabras total
+- NO inventes información, usa conocimiento real
+`;
+      }
+
+      // 🎭 FUNCIÓN PARA CAMBIAR MODO
+      function toggleMode() {
+        const mode = document.getElementById('modeSelect').value;
+        useRealAPI = (mode === 'real-api');
+        
+        if (useRealAPI) {
+          // Verificar si las claves están configuradas
+          if (API_CONFIG.OPENAI_API_KEY.includes('AQUI_VA_SU_CLAVE')) {
+            alert('⚠️ Para usar el modo API Real, debe configurar sus claves de API en el código.\n\nBusque "AQUI_VA_SU_CLAVE" y reemplace con sus claves reales de OpenAI y Perplexity.');
+            document.getElementById('modeSelect').value = 'simulation';
+            useRealAPI = false;
+            return;
+          }
+        }
+        
+        console.log(`Modo cambiado a: ${useRealAPI ? 'API Real' : 'Simulación'}`);
+      }
+
+      // 🚀 FUNCIÓN PRINCIPAL HÍBRIDA
+      async function generateAnalysis() {
+        if (!currentProperty || analysisInProgress) return;
+
+        analysisInProgress = true;
+        const startTime = Date.now();
+
+        // Deshabilitar botón
+        const btn = document.getElementById('generateBtn');
+        btn.disabled = true;
+
+        if (useRealAPI) {
+          btn.innerHTML = '⏳ Generando análisis con IA real...';
+          await generateRealAnalysis(startTime);
+        } else {
+          btn.innerHTML = '⏳ Generando análisis simulado...';
+          await generateSimulatedAnalysis(startTime);
+        }
+      }
+
+      // 🤖 ANÁLISIS CON IA REAL
+      async function generateRealAnalysis(startTime) {
+        // Mostrar proceso de IA
+        const aiProcess = document.getElementById('ai-process');
+        aiProcess.classList.add('active');
+
+        // Reset de pasos
+        document.querySelectorAll('.ai-step').forEach((step) => step.classList.remove('active'));
+
+        try {
+          // Simulación visual más rápida para IA real
+          const steps = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6'];
+          let currentStep = 0;
+
+          const processStep = () => {
+            if (currentStep < steps.length) {
+              document.getElementById(steps[currentStep]).classList.add('active');
+              currentStep++;
+              setTimeout(processStep, 800); // Más rápido para IA real
+            }
+          };
+
+          setTimeout(processStep, 300);
+
+          // 🤖 LLAMADA REAL A LA IA
+          const prompt = generatePrompt(currentProperty);
+          let aiResponse;
+          let provider = 'ChatGPT';
+
+          try {
+            // Intentar ChatGPT primero
+            aiResponse = await callChatGPT(prompt);
+          } catch (error) {
+            console.log('ChatGPT falló, intentando Perplexity...');
+            try {
+              // Si ChatGPT falla, usar Perplexity como respaldo
+              aiResponse = await callPerplexity(prompt);
+              provider = 'Perplexity';
+            } catch (perplexityError) {
+              // Si ambas APIs fallan, usar respuesta predeterminada
+              console.log('Ambas APIs fallaron, usando respuesta predeterminada');
+              aiResponse = currentProperty.amenidades;
+              provider = 'Respaldo Local';
+            }
+          }
+
+          // Completar análisis con respuesta real de IA
+          completeAnalysisWithAI(startTime, aiResponse, provider);
+
+        } catch (error) {
+          console.error('Error en análisis:', error);
+          // En caso de error, usar datos predeterminados
+          completeAnalysisWithAI(startTime, currentProperty.amenidades, 'Respaldo Local');
+        }
+      }
+
+      // 🎭 ANÁLISIS SIMULADO (DEMO)
+      async function generateSimulatedAnalysis(startTime) {
+        // Mostrar proceso de IA
+        const aiProcess = document.getElementById('ai-process');
+        aiProcess.classList.add('active');
+
+        // Reset de pasos
+        document.querySelectorAll('.ai-step').forEach((step) => step.classList.remove('active'));
+
+        // Simulación de pasos más lenta para efecto demo
+        const steps = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6'];
+        let currentStep = 0;
+
+        const processStep = () => {
+          if (currentStep < steps.length) {
+            document.getElementById(steps[currentStep]).classList.add('active');
+            currentStep++;
+            setTimeout(processStep, 2500 + Math.random() * 1000); // 2.5-3.5 segundos por paso
+          } else {
+            // Completar análisis con datos predeterminados
+            completeAnalysisWithAI(startTime, currentProperty.amenidades, 'Simulación Demo');
+          }
+        };
+
+        setTimeout(processStep, 500); // Comenzar después de 0.5 segundos
+      }
+
+      // ✅ COMPLETAR ANÁLISIS CON RESPUESTA DE IA
+      function completeAnalysisWithAI(startTime, aiResponse, provider) {
+        const endTime = Date.now();
+        const processingTime = endTime - startTime;
+
+        // Ocultar proceso
+        document.getElementById('ai-process').classList.remove('active');
+
+        // Mostrar resultado
+        const resultArea = document.getElementById('result-area');
+        const resultContent = document.getElementById('result-content');
+
+        // Formatear respuesta de IA
+        let formattedResponse = aiResponse.replace(/\n\n/g, '</p><p>');
+        if (!formattedResponse.startsWith('<p>')) {
+          formattedResponse = '<p>' + formattedResponse + '</p>';
+        }
+
+        resultContent.innerHTML = formattedResponse;
+        document.getElementById('processing-time').textContent = processingTime;
+        
+        // Actualizar proveedor en el footer
+        const providerText = resultArea.querySelector('small em');
+        providerText.innerHTML = `✨ Análisis generado por IA • Tiempo de procesamiento: ${processingTime}ms • Proveedor: ${provider}`;
+
+        resultArea.classList.add('show');
+
+        // Rehabilitar botón
+        const btn = document.getElementById('generateBtn');
+        btn.disabled = false;
+        btn.innerHTML = '🔄 Generar Nuevo Análisis';
+
+        analysisInProgress = false;
+
+        // Scroll suave al resultado
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // 🛡️ CONFIGURACIÓN SEGURA PARA PRODUCCIÓN
+      // Esta función debe implementarse en el servidor backend
+      async function callBackendAPI(propertyData) {
+        try {
+          // En producción, esto sería una llamada a su servidor
+          const response = await fetch('/api/amenidades', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              // Aquí pueden agregar headers de autenticación de su sistema
+              'Authorization': 'Bearer SU_TOKEN_INTERNO'
+            },
+            body: JSON.stringify({
+              direccion: propertyData.direccion,
+              colonia: propertyData.colonia,
+              ciudad: propertyData.ciudad,
+              tipo_propiedad: propertyData.tipo
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`Backend API Error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          return data.amenidades_summary;
+        } catch (error) {
+          console.error('Error llamando backend:', error);
+          throw error;
+        }
+      }
+
+      // 📋 EJEMPLO DE IMPLEMENTACIÓN BACKEND (Python/FastAPI)
+      /*
+      
+      ¿CÓMO IMPLEMENTAR EN SU SERVIDOR?
+      
+      1. Crear archivo config.py:
+      
+      import os
+      OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # 🔑 Clave aquí
+      PERPLEXITY_API_KEY = os.getenv("PERPLEXITY_API_KEY")  # 🔑 Clave aquí
+      
+      2. Crear endpoint /api/amenidades en su servidor:
+      
+      from fastapi import FastAPI
+      import openai
+      
+      app = FastAPI()
+      openai.api_key = OPENAI_API_KEY  # 🔑 Usar clave del servidor
+      
+      @app.post("/api/amenidades")
+      async def get_amenidades(request: dict):
+          try:
+              prompt = f"Analiza amenidades cerca de: {request['direccion']}, {request['colonia']}"
+              
+              response = await openai.ChatCompletion.acreate(
+                  model="gpt-4o",
+                  messages=[
+                      {"role": "system", "content": "Eres experto inmobiliario mexicano"},
+                      {"role": "user", "content": prompt}
+                  ]
+              )
+              
+              return {
+                  "success": True,
+                  "amenidades_summary": response.choices[0].message.content,
+                  "provider": "ChatGPT"
+              }
+          except Exception as e:
+              # Respaldo con Perplexity si ChatGPT falla
+              return fallback_to_perplexity(request)
+      
+      */
+
+      // 📝 INSTRUCCIONES PARA OBTENER LAS CLAVES DE API:
+
+      /* 
+      
+      🔑 CÓMO OBTENER CLAVE DE CHATGPT:
+      1. Ir a: https://platform.openai.com/api-keys
+      2. Crear cuenta o iniciar sesión
+      3. Hacer clic en "Create new secret key"
+      4. Copiar la clave (empieza con "sk-proj-")
+      5. Agregarla arriba en OPENAI_API_KEY
+      
+      🔑 CÓMO OBTENER CLAVE DE PERPLEXITY:
+      1. Ir a: https://www.perplexity.ai/settings/api
+      2. Crear cuenta Perplexity Pro
+      3. Generar API Key
+      4. Copiar la clave (empieza con "pplx-")
+      5. Agregarla arriba en PERPLEXITY_API_KEY
+      
+      💰 COSTOS ESTIMADOS:
+      - ChatGPT: ~$0.50 MXN por análisis
+      - Perplexity: ~$0.30 MXN por análisis
+      
+      ⚠️ IMPORTANTE PARA SEGURIDAD:
+      - NUNCA pongan las claves reales en el frontend
+      - Implementen esto en su servidor backend
+      - Usen variables de entorno para las claves
+      - Agreguen límites de uso por usuario
+      
+      */
+    </script>
+  
+
+</body></html>
